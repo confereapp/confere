@@ -3,52 +3,7 @@
 # simulador (.maestro/preparar.sh). Coordenadas calibradas no iPhone 17e.
 appId: host.exp.Exponent
 ---
-- launchApp:
-    clearState: true
-    stopApp: true
-- openLink: exp://127.0.0.1:8081
-- extendedWaitUntil:
-    visible: "Continuar →|Entrar no Confere|Início"
-    timeout: 60000
-
-# A sessão e o onboarding ficam no Keychain e sobrevivem ao clearState: sai se estiver logado.
-- runFlow:
-    when:
-      visible: "Início"
-    commands:
-      - extendedWaitUntil:
-          visible: "Olá, .*"
-          timeout: 15000
-      - waitForAnimationToEnd
-      - tapOn: "[A-ZÀ-Ú]{1,2}"            # avatar com as iniciais abre o perfil
-      - waitForAnimationToEnd
-      - tapOn: "Sair da conta"
-      - extendedWaitUntil:
-          visible: "Continuar →|Entrar no Confere"
-          timeout: 15000
-- runFlow:
-    when:
-      visible: "Continuar →"
-    commands:
-      - tapOn: "Continuar →"
-
-# Cadastro
-- tapOn: "Criar conta"
-- tapOn: {text: "Nome", index: 0}
-- inputText: "Teste Maestro"
-- tapOn: {text: "E-mail", index: 0}
-- inputRandomEmail
-# Campo de senha seguro do iOS perde caracteres com o Maestro: mostra a senha antes.
-- tapOn: "Mostrar"
-- tapOn: {text: "Senha", index: 0}
-- inputText: "SenhaTeste123!"
-- tapOn: "Gratuito para estudantes.*"   # fecha o teclado
-- tapOn: {point: "36,412"}              # caixa dos termos (o centro da linha abre o link)
-- assertVisible: "checkbox, checked"
-- tapOn: {text: "Criar conta", index: 1}
-- extendedWaitUntil:
-    visible: "+ Novo projeto"
-    timeout: 15000
+- runFlow: cadastro.yaml
 
 # Projeto
 - tapOn: "+ Novo projeto"
