@@ -44,3 +44,26 @@ class SubmissionReviewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HighlightTests(unittest.TestCase):
+    def test_quotes_best_sentence_literally_and_orders_evidence(self):
+        page3 = "1.1. Objetivos\nEste trabalho tem como objetivo geral desenvolver um aplicativo de caronas. Outra frase."
+        page9 = "Resultados obtidos com usuários. Nada sobre a meta do projeto aqui."
+        evidence = [dict(source_unit="page:9", quote=page9, model_status="atendido"),
+                    dict(source_unit="page:3", quote=page3, model_status="atendido")]
+        out = submission_review.highlight("O trabalho deve declarar o objetivo geral do projeto.", evidence)
+        self.assertEqual(out[0]["source_unit"], "page:3")
+        self.assertIn("objetivo geral desenvolver", out[0]["quote"])
+        for ev, page in ((out[0], page3), (out[1], page9)):
+            self.assertIn(ev["quote"], page)  # continua literal na página
+        self.assertNotIn("Outra frase", out[0]["quote"])
+
+    def test_short_heading_is_joined_with_next_sentence(self):
+        page = "Objetivo. Desenvolver um sistema web para a biblioteca da faculdade com reservas online."
+        out = submission_review.highlight("objetivo", [dict(source_unit="page:1", quote=page, model_status="atendido")])
+        self.assertTrue(out[0]["quote"].startswith("Objetivo."))
+        self.assertIn("biblioteca", out[0]["quote"])
+
+    def test_no_evidence_is_unchanged(self):
+        self.assertEqual(submission_review.highlight("x", []), [])
