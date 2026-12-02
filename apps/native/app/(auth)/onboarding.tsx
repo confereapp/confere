@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Blob } from "@/components/ui/blob";
 import { CheckMark } from "@/components/ui/check-mark";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { completeOnboarding } from "@/lib/onboarding";
 
 const SAMPLE_REQUIREMENTS = [
@@ -147,16 +148,16 @@ export default function OnboardingScreen() {
         </View>
 
         <View className="items-end">
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             disabled={isContinuing}
             onPress={continueToLogin}
-            className="h-[50px] flex-row items-center justify-center rounded-full bg-brand px-6 shadow-brand-button active:opacity-85 disabled:opacity-60"
+            className="h-[50px] flex-row items-center justify-center rounded-full bg-brand px-6 shadow-brand-button disabled:opacity-60"
           >
             <Text className="font-instrument-semibold text-[15px] text-white">
               Continuar →
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
       </View>
     </View>

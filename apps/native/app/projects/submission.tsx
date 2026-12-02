@@ -3,18 +3,13 @@ import * as DocumentPicker from "expo-document-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useToast } from "heroui-native";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { trpc } from "@/lib/trpc";
 
@@ -212,9 +207,9 @@ export default function NewSubmissionScreen() {
           gap: 16,
         }}
       >
-        <Pressable
+        <PressableScale
           onPress={handlePickFile}
-          className="items-center rounded-3xl border border-line-glass bg-glass px-6 py-7 shadow-sm active:opacity-85"
+          className="items-center rounded-3xl border border-line-glass bg-glass px-6 py-7 shadow-sm"
         >
           <View className="size-14 items-center justify-center rounded-2xl bg-brand/10">
             {document ? (
@@ -247,7 +242,7 @@ export default function NewSubmissionScreen() {
           <Text className="mt-3 font-semibold text-[13.5px] text-brand">
             {document ? "Trocar arquivo" : "Escolher arquivo"}
           </Text>
-        </Pressable>
+        </PressableScale>
 
         <View className="flex-row gap-3">
           <View className="w-[115px] rounded-2xl border border-line-glass bg-glass px-4 py-3 shadow-sm">
@@ -281,10 +276,10 @@ export default function NewSubmissionScreen() {
         style={{ paddingBottom: Math.max(insets.bottom, 18) }}
         className="absolute right-0 bottom-0 left-0 px-5"
       >
-        <Pressable
+        <PressableScale
           onPress={handleSubmit}
           disabled={isBusy || !document}
-          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button active:opacity-85 disabled:opacity-50"
+          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button disabled:opacity-50"
         >
           {isBusy ? (
             <ActivityIndicator color="#fff" />
@@ -293,7 +288,7 @@ export default function NewSubmissionScreen() {
               Continuar
             </Text>
           )}
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   );

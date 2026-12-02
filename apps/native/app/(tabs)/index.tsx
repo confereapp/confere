@@ -14,6 +14,7 @@ import { useCSSVariable } from "uniwind";
 import { ProjectRow } from "@/components/projects/project-row";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { authClient } from "@/lib/auth/client";
 import { trpc } from "@/lib/trpc";
 
@@ -123,14 +124,14 @@ export default function HomeProjectsScreen() {
         </View>
 
         {featuredWithSub?.latestSubmission && !search.trim() && (
-          <Pressable
+          <PressableScale
             onPress={() =>
               router.push({
                 pathname: "/projects/details",
                 params: { projectId: featuredWithSub.id },
               })
             }
-            className="rounded-3xl border border-line-glass bg-glass p-5 shadow-sm active:opacity-85"
+            className="rounded-3xl border border-line-glass bg-glass p-5 shadow-sm"
           >
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-1">
@@ -182,7 +183,7 @@ export default function HomeProjectsScreen() {
                 )}
               </View>
             )}
-          </Pressable>
+          </PressableScale>
         )}
 
         <View className="gap-2.5">
@@ -215,7 +216,7 @@ export default function HomeProjectsScreen() {
               <Text className="font-semibold text-[15px] text-ink">
                 Não foi possível carregar os projetos
               </Text>
-              <Pressable
+              <PressableScale
                 onPress={() => {
                   void refetch();
                 }}
@@ -224,7 +225,7 @@ export default function HomeProjectsScreen() {
                 <Text className="font-semibold text-[13px] text-white">
                   Tentar novamente
                 </Text>
-              </Pressable>
+              </PressableScale>
             </View>
           ) : displayedProjects.length === 0 ? (
             <View className="items-center justify-center rounded-3xl border border-line-glass bg-glass px-6 py-9 shadow-sm">
@@ -247,14 +248,14 @@ export default function HomeProjectsScreen() {
                   : "Crie seu primeiro projeto para conferir suas entregas."}
               </Text>
               {!search.trim() && (
-                <Pressable
+                <PressableScale
                   onPress={() => router.navigate("/check")}
                   className="mt-4 rounded-full bg-brand px-5 py-2.5"
                 >
                   <Text className="font-semibold text-[13.5px] text-white">
                     + Novo projeto
                   </Text>
-                </Pressable>
+                </PressableScale>
               )}
             </View>
           ) : (
