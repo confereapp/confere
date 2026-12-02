@@ -45,12 +45,11 @@ env:
 # Entrega
 - tapOn: "Nova entrega"
 - tapOn: ".*Selecionar arquivo da entrega.*"
-# O seletor abre em "No Meu iPhone"; a busca deixa o arquivo sempre na primeira posição.
-- tapOn: "Buscar"
-- inputText: ${ARQUIVO}
-- waitForAnimationToEnd
-- tapOn: {point: "68,333"}              # miniatura do primeiro resultado (iPhone 17e)
-- assertVisible: ".*PDF.*pronto para conferência.*"
+- runFlow:
+    file: escolher-arquivo.yaml
+    env:
+      ARQUIVO: ${ARQUIVO}
+- assertVisible: ".*PDF.*${ARQUIVO}.*pronto para conferência.*"
 - tapOn: "Continuar"
 
 # Resultado da IA (16 critérios levam mais tempo que o exemplo pequeno)

@@ -30,11 +30,10 @@ appId: host.exp.Exponent
 # Entrega
 - tapOn: "Nova entrega"
 - tapOn: ".*Selecionar arquivo da entrega.*"
-- tapOn: "mover"                        # aba Explorar do seletor
-- tapOn:
-    text: "No Meu iPhone"
-    optional: true
-- tapOn: {point: "68,242"}              # miniatura do biblioteca-completo.docx
+- runFlow:
+    file: escolher-arquivo.yaml
+    env:
+      ARQUIVO: biblioteca
 - assertVisible: ".*biblioteca-completo.docx.*pronto para conferência.*"
 - tapOn: "Continuar"
 

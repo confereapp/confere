@@ -1,0 +1,15 @@
+# Subfluxo: no seletor de arquivos do iOS já aberto, busca ${ARQUIVO} em "No Meu iPhone"
+# e escolhe o primeiro resultado.
+appId: host.exp.Exponent
+---
+# O seletor é um processo do sistema: a busca não aparece na hierarquia depois da primeira
+# vez, então usa pontos (iPhone 17e). Ele também lembra a última busca e abre em "Recentes".
+- tapOn:
+    text: "Buscar"
+    optional: true
+- tapOn: {point: "349,150"}             # limpa a busca anterior (x)
+- tapOn: {point: "180,150"}             # campo de busca
+- inputText: ${ARQUIVO}
+- tapOn: {point: "284,204"}             # escopo "No Meu iPhone"
+- waitForAnimationToEnd
+- tapOn: {point: "68,333"}              # miniatura do primeiro resultado (iPhone 17e)
