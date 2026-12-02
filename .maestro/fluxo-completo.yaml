@@ -1,0 +1,92 @@
+# Fluxo ponta a ponta: cadastro, projeto, requisitos, envio de DOCX e resultado da IA.
+# Pré-requisitos: banco, servidor (com AI_CHECKPOINT) e Expo rodando, e o DOCX no
+# simulador (.maestro/preparar.sh). Coordenadas calibradas no iPhone 17e.
+appId: host.exp.Exponent
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: "Continuar →|Entrar no Confere|Início"
+    timeout: 60000
+
+# A sessão e o onboarding ficam no Keychain e sobrevivem ao clearState: sai se estiver logado.
+- runFlow:
+    when:
+      visible: "Início"
+    commands:
+      - extendedWaitUntil:
+          visible: "Olá, .*"
+          timeout: 15000
+      - waitForAnimationToEnd
+      - tapOn: "[A-ZÀ-Ú]{1,2}"            # avatar com as iniciais abre o perfil
+      - waitForAnimationToEnd
+      - tapOn: "Sair da conta"
+      - extendedWaitUntil:
+          visible: "Continuar →|Entrar no Confere"
+          timeout: 15000
+- runFlow:
+    when:
+      visible: "Continuar →"
+    commands:
+      - tapOn: "Continuar →"
+
+# Cadastro
+- tapOn: "Criar conta"
+- tapOn: {text: "Nome", index: 0}
+- inputText: "Teste Maestro"
+- tapOn: {text: "E-mail", index: 0}
+- inputRandomEmail
+# Campo de senha seguro do iOS perde caracteres com o Maestro: mostra a senha antes.
+- tapOn: "Mostrar"
+- tapOn: {text: "Senha", index: 0}
+- inputText: "SenhaTeste123!"
+- tapOn: "Gratuito para estudantes.*"   # fecha o teclado
+- tapOn: {point: "36,412"}              # caixa dos termos (o centro da linha abre o link)
+- assertVisible: "checkbox, checked"
+- tapOn: {text: "Criar conta", index: 1}
+- extendedWaitUntil:
+    visible: "+ Novo projeto"
+    timeout: 15000
+
+# Projeto
+- tapOn: "+ Novo projeto"
+- tapOn: "Ex: Artigo PIBIC 2026"
+- inputText: "Sistema da biblioteca"
+- tapOn: "Cole aqui o edital.*"
+- inputText: "B1 - O sistema deve permitir empréstimos somente a usuários autenticados.\nB2 - O projeto deve justificar a escolha do banco de dados.\nB3 - O cronograma deve incluir uma etapa de testes com duração de duas semanas."
+- tapOn: "Rubrica \\*"                  # fecha o teclado
+- tapOn: "Criar projeto"
+- extendedWaitUntil:
+    visible: "Nova entrega"
+    timeout: 15000
+
+# Requisitos extraídos da rubrica
+- tapOn: "checklist, Rubrica e requisitos.*"
+- tapOn: ".*Extrair requisitos da rubrica"
+- assertVisible: "Itens encontrados \\(3\\)"
+- scroll
+- tapOn: "Salvar requisitos"
+- assertVisible: "REQUISITOS \\(3\\)"
+- tapOn: "Concluir"
+- assertVisible: "3, requisitos"
+
+# Entrega
+- tapOn: "Nova entrega"
+- tapOn: ".*Selecionar arquivo da entrega.*"
+- tapOn: "mover"                        # aba Explorar do seletor
+- tapOn:
+    text: "No Meu iPhone"
+    optional: true
+- tapOn: {point: "68,242"}              # miniatura do biblioteca-completo.docx
+- assertVisible: ".*biblioteca-completo.docx.*pronto para conferência.*"
+- tapOn: "Continuar"
+
+# Resultado da IA
+- extendedWaitUntil:
+    visible: "Todos 3"
+    timeout: 180000
+- assertVisible: "cobertura"
+- assertVisible: ".*B1 - O sistema deve permitir.*"
+- takeScreenshot: resultado

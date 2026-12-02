@@ -149,6 +149,19 @@ Para a IA, siga a seção *Executar* do [`ai/README.md`](ai/README.md). O servid
 | `bun run db:studio` | Abre o Drizzle Studio |
 | `bun run docker:up` | Sobe servidor e banco no Docker |
 
+### Teste ponta a ponta (Maestro)
+
+[`.maestro/fluxo-completo.yaml`](.maestro/fluxo-completo.yaml) usa o app como um usuário faria: cadastro, criação de projeto, extração dos requisitos, envio de um DOCX e espera pelo resultado da IA.
+
+```sh
+brew install mobile-dev-inc/tap/maestro
+# com banco, servidor (com AI_CHECKPOINT) e Expo rodando no simulador iOS:
+.maestro/preparar.sh                  # coloca o DOCX de exemplo no app Arquivos do simulador
+maestro test .maestro/fluxo-completo.yaml
+```
+
+O fluxo foi calibrado no iPhone 17e. O login com Google precisa ser testado manualmente.
+
 ## Equipe
 
 Projeto Integrador 2026 do Instituto Mauá de Tecnologia (IMT).
