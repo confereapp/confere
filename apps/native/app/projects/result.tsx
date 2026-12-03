@@ -23,7 +23,7 @@ import {
   isAnalysisPending,
 } from "@/lib/format";
 import { EASE_OUT } from "@/lib/motion";
-import { trpc } from "@/lib/trpc";
+import { queryClient, trpc } from "@/lib/trpc";
 
 type FilterTab = "todos" | "pendentes" | "atendidos";
 
@@ -85,6 +85,8 @@ export default function ConferenceResultScreen() {
     ) {
       notified.current = true;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      // Início e Projetos guardam a lista de antes da análise ("Pendente", sem cobertura).
+      queryClient.invalidateQueries(trpc.project.list.queryFilter());
     }
   }, [pending, sawPending, current?.status]);
 
