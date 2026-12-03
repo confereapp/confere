@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -8,18 +9,31 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CoverageRing } from "@/components/projects/coverage-ring";
+import { FilterTabs } from "@/components/projects/filter-tabs";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import {
   ANALYSIS_POLL_INTERVAL,
   getResultStatusStyle,
   isAnalysisPending,
 } from "@/lib/format";
-import { trpc } from "@/lib/trpc";
+import { EASE_OUT } from "@/lib/motion";
+import { queryClient, trpc } from "@/lib/trpc";
 
 type FilterTab = "todos" | "pendentes" | "atendidos";
+
+// Entrada dos itens quando a análise termina: 35ms entre itens, teto em 8 para a lista
+// inteira chegar em menos de meio segundo. Builders fora do componente (não recriar por render).
+const ROW_ENTER = Array.from({ length: 9 }, (_, i) =>
+  FadeInDown.duration(260)
+    .delay(i * 35)
+    .easing(EASE_OUT),
+);
 
 export default function ConferenceResultScreen() {
   const router = useRouter();
@@ -51,6 +65,30 @@ export default function ConferenceResultScreen() {
       },
     ),
   );
+
+  // A análise terminou com o usuário olhando: só então os itens entram em sequência e o
+  // celular confirma com um haptic. Abrir um resultado antigo mostra tudo pronto, sem animação.
+  const current = submissionId
+    ? project?.submissions.find((s) => s.id === submissionId)
+    : project?.submissions[0];
+  const pending = current ? isAnalysisPending(current) : undefined;
+  // Precisa estar true ANTES da renderização em que os itens montam: `entering` só vale na montagem.
+  const [sawPending, setSawPending] = useState(false);
+  const notified = useRef(false);
+  useEffect(() => {
+    if (pending) setSawPending(true);
+    if (
+      sawPending &&
+      pending === false &&
+      current?.status === "concluido" &&
+      !notified.current
+    ) {
+      notified.current = true;
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      // Início e Projetos guardam a lista de antes da análise ("Pendente", sem cobertura).
+      queryClient.invalidateQueries(trpc.project.list.queryFilter());
+    }
+  }, [pending, sawPending, current?.status]);
 
   if (isLoading) {
     return (
@@ -101,7 +139,13 @@ export default function ConferenceResultScreen() {
   }
 
   const requirementMap = new Map(project.requirements.map((r) => [r.id, r]));
-  const results = submission.results;
+  // O banco não garante a ordem dos resultados; segue a ordem dos requisitos da rubrica.
+  const position = new Map(project.requirements.map((r, i) => [r.id, i]));
+  const results = [...submission.results].sort(
+    (a, b) =>
+      (position.get(a.requirementId) ?? 0) -
+      (position.get(b.requirementId) ?? 0),
+  );
 
   const atendidosCount = results.filter((r) => r.status === "atendido").length;
   const revisarCount = results.filter((r) => r.status === "revisar").length;
@@ -180,12 +224,7 @@ export default function ConferenceResultScreen() {
         }}
       >
         <View className="flex-row items-center rounded-3xl border border-line-glass bg-glass p-5 shadow-sm">
-          <View className="size-22 items-center justify-center rounded-full border-4 border-brand/25 bg-brand/8">
-            <Text className="font-bold text-[20px] text-ink">
-              {coverage !== null ? `${coverage}%` : "—"}
-            </Text>
-            <Text className="text-[11px] text-ink3">cobertura</Text>
-          </View>
+          <CoverageRing coverage={coverage} />
 
           <View className="ml-5 flex-1 gap-2">
             {scoreboard.map((item) => (
@@ -228,96 +267,87 @@ export default function ConferenceResultScreen() {
           </View>
         ) : (
           <>
-            <View className="flex-row rounded-2xl border border-line-glass bg-glass p-1 shadow-sm">
-              {filterTabs.map((item) => {
-                const active = tab === item.key;
-                return (
-                  <Pressable
-                    key={item.key}
-                    onPress={() => setTab(item.key)}
-                    className={`flex-1 items-center justify-center rounded-xl py-2 ${
-                      active ? "bg-card shadow-sm" : ""
-                    }`}
-                  >
-                    <Text
-                      className={`text-[12.5px] ${
-                        active
-                          ? "font-semibold text-ink"
-                          : "font-medium text-ink3"
-                      }`}
-                    >
-                      {item.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <FilterTabs
+              tabs={filterTabs}
+              value={tab}
+              onChange={(key) => {
+                // Trocar de filtro não repete a entrada: ela é só para a chegada do resultado.
+                setSawPending(false);
+                setTab(key);
+              }}
+            />
 
             <View className="overflow-hidden rounded-3xl border border-line-glass bg-glass shadow-sm">
               {filtered.map((item, idx) => {
                 const style = getResultStatusStyle(item.status);
 
                 return (
-                  <Pressable
+                  <Animated.View
                     key={item.id}
-                    onPress={() =>
-                      router.push({
-                        pathname: "/projects/requirement-detail",
-                        params: {
-                          projectId: project.id,
-                          submissionId: submission.id,
-                          resultId: item.id,
-                        },
-                      })
+                    entering={
+                      sawPending ? ROW_ENTER[Math.min(idx, 8)] : undefined
                     }
-                    className={`p-4 active:bg-card/50 ${
-                      idx < filtered.length - 1
-                        ? "border-line-glass border-b"
-                        : ""
-                    }`}
                   >
-                    <View className="flex-row items-center justify-between gap-3">
-                      <View className="flex-1 flex-row items-center gap-2.5">
+                    <Pressable
+                      onPress={() =>
+                        router.push({
+                          pathname: "/projects/requirement-detail",
+                          params: {
+                            projectId: project.id,
+                            submissionId: submission.id,
+                            resultId: item.id,
+                          },
+                        })
+                      }
+                      className={`p-4 active:bg-card/50 ${
+                        idx < filtered.length - 1
+                          ? "border-line-glass border-b"
+                          : ""
+                      }`}
+                    >
+                      <View className="flex-row items-center justify-between gap-3">
+                        <View className="flex-1 flex-row items-center gap-2.5">
+                          <View
+                            className={`size-2 shrink-0 rounded-full ${style.dot}`}
+                          />
+                          <Text
+                            numberOfLines={2}
+                            className="flex-1 font-semibold text-[14.5px] text-ink"
+                          >
+                            {requirementMap.get(item.requirementId)?.title ??
+                              "Requisito"}
+                          </Text>
+                        </View>
+
                         <View
-                          className={`size-2 shrink-0 rounded-full ${style.dot}`}
-                        />
-                        <Text
-                          numberOfLines={2}
-                          className="flex-1 font-semibold text-[14.5px] text-ink"
+                          className={`rounded-full px-2.5 py-0.5 ${style.bg}`}
                         >
-                          {requirementMap.get(item.requirementId)?.title ??
-                            "Requisito"}
-                        </Text>
+                          <Text
+                            className={`font-semibold text-[11.5px] ${style.text}`}
+                          >
+                            {style.label}
+                          </Text>
+                        </View>
                       </View>
 
-                      <View
-                        className={`rounded-full px-2.5 py-0.5 ${style.bg}`}
-                      >
-                        <Text
-                          className={`font-semibold text-[11.5px] ${style.text}`}
-                        >
-                          {style.label}
+                      {item.feedback ? (
+                        <Text className="mt-1.5 pl-4.5 text-[13px] text-ink2 leading-[19px]">
+                          {item.feedback}
                         </Text>
-                      </View>
-                    </View>
+                      ) : null}
 
-                    {item.feedback ? (
-                      <Text className="mt-1.5 pl-4.5 text-[13px] text-ink2 leading-[19px]">
-                        {item.feedback}
-                      </Text>
-                    ) : null}
-
-                    {item.quote ? (
-                      <View className="mt-2 ml-4.5 rounded-2xl bg-card/70 p-3">
-                        <Text
-                          numberOfLines={2}
-                          className="text-[12.5px] text-ink2 italic leading-[18px]"
-                        >
-                          “{item.quote}”
-                        </Text>
-                      </View>
-                    ) : null}
-                  </Pressable>
+                      {item.quote ? (
+                        <View className="mt-2 ml-4.5 rounded-2xl bg-card/70 p-3">
+                          <Text
+                            numberOfLines={2}
+                            className="text-[12.5px] text-ink2 italic leading-[18px]"
+                          >
+                            “{item.quote}”
+                          </Text>
+                        </View>
+                      ) : null}
+                    </Pressable>
+                  </Animated.View>
                 );
               })}
             </View>
@@ -330,19 +360,19 @@ export default function ConferenceResultScreen() {
         style={{ paddingBottom: Math.max(insets.bottom, 18) }}
         className="absolute right-0 bottom-0 left-0 px-5"
       >
-        <Pressable
+        <PressableScale
           onPress={() =>
             router.push({
               pathname: "/projects/submission",
               params: { projectId: project.id },
             })
           }
-          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button active:opacity-85"
+          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button"
         >
           <Text className="font-semibold text-[15px] text-white">
             Enviar nova entrega
           </Text>
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   );

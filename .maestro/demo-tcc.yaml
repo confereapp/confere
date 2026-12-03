@@ -1,0 +1,60 @@
+# Demo com TCC real: cadastro, projeto com a rubrica de 16 critérios do teste cego,
+# envio de um PDF e resultado da IA. Escolha o arquivo pela variável ARQUIVO
+# (trecho do nome no app Arquivos do simulador):
+#   maestro test -e ARQUIVO=fadiga -e PROJETO="Detecção de fadiga" .maestro/demo-tcc.yaml
+# Os PDFs com OCR ficam fora do git (licença não confirmada); copie-os para
+# "No Meu iPhone" no simulador antes de rodar.
+appId: host.exp.Exponent
+env:
+  ARQUIVO: fadiga
+  PROJETO: Detecção de fadiga em motoristas
+---
+- runFlow: cadastro.yaml
+
+# Projeto com a rubrica de 16 critérios
+- tapOn: "+ Novo projeto"
+- tapOn: "Ex: Artigo PIBIC 2026"
+- inputText: ${PROJETO}
+- tapOn: "Cole aqui o edital.*"
+- inputText: "O trabalho deve declarar o objetivo geral do projeto.\nO trabalho deve descrever o problema ou a motivação que justifica o projeto.\nO trabalho deve comparar a solução com trabalhos relacionados ou soluções existentes.\nO trabalho deve identificar as tecnologias ou ferramentas utilizadas na implementação.\nO trabalho deve descrever a arquitetura da solução.\nO trabalho deve descrever a metodologia de desenvolvimento ou de pesquisa adotada.\nO trabalho deve apresentar resultados quantitativos, como métricas, medições ou números de desempenho.\nO trabalho deve descrever testes realizados com usuários reais.\nO trabalho deve descrever testes automatizados de software, como unitários, de integração ou ponta a ponta.\nO trabalho deve descrever medidas de segurança ou de proteção de dados.\nO trabalho deve discutir limitações da solução ou dos resultados.\nO trabalho deve propor trabalhos futuros.\nO trabalho deve informar que a solução foi implantada em ambiente de produção.\nO trabalho deve apresentar estimativa de custos ou viabilidade financeira.\nO trabalho deve tratar de acessibilidade.\nO trabalho deve descrever o conjunto de dados utilizado."
+# Com 16 linhas a área de texto cresce e esconde o rótulo: volta ao topo e toca nele
+# para fechar o teclado.
+- scrollUntilVisible:
+    element: "Rubrica \\*"
+    direction: UP
+- tapOn: "Rubrica \\*"
+- scrollUntilVisible:
+    element: "Criar projeto"
+- tapOn: "Criar projeto"
+- extendedWaitUntil:
+    visible: "Nova entrega"
+    timeout: 15000
+
+# Requisitos extraídos
+- tapOn: "checklist, Rubrica e requisitos.*"
+- scrollUntilVisible:
+    element: ".*Extrair requisitos da rubrica"
+- tapOn: ".*Extrair requisitos da rubrica"
+- assertVisible: "Itens encontrados \\(16\\)"
+- scrollUntilVisible:
+    element: "Salvar requisitos"
+- tapOn: "Salvar requisitos"
+- tapOn: "Concluir"
+- assertVisible: "16, requisitos"
+
+# Entrega
+- tapOn: "Nova entrega"
+- tapOn: ".*Selecionar arquivo da entrega.*"
+- runFlow:
+    file: escolher-arquivo.yaml
+    env:
+      ARQUIVO: ${ARQUIVO}
+- assertVisible: ".*PDF.*${ARQUIVO}.*pronto para conferência.*"
+- tapOn: "Continuar"
+
+# Resultado da IA (16 critérios levam mais tempo que o exemplo pequeno)
+- extendedWaitUntil:
+    visible: "Todos 16"
+    timeout: 300000
+- assertVisible: "Atendidos [1-9].*"
+- takeScreenshot: demo-resultado

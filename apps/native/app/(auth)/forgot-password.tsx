@@ -2,11 +2,12 @@ import { createURL } from "expo-linking";
 import { useRouter } from "expo-router";
 import { useToast } from "heroui-native";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthField } from "@/components/auth/auth-field";
 import { Blob } from "@/components/ui/blob";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { authClient } from "@/lib/auth/client";
 import { NETWORK_ERROR_MESSAGE } from "@/lib/auth/error-messages";
@@ -109,8 +110,8 @@ export default function ForgotPasswordScreen() {
             onSubmitEditing={submit}
           />
 
-          <Pressable
-            className="h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button active:opacity-80"
+          <PressableScale
+            className="h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button"
             accessibilityRole="button"
             disabled={isSubmitting}
             onPress={submit}
@@ -122,7 +123,7 @@ export default function ForgotPasswordScreen() {
                 Enviar link
               </Text>
             )}
-          </Pressable>
+          </PressableScale>
         </View>
 
         <Text className="mt-auto text-center font-instrument text-[13px] text-ink2">

@@ -3,7 +3,6 @@ import { useToast } from "heroui-native";
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   Text,
   type TextInputInstance,
   View,
@@ -12,6 +11,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthField } from "@/components/auth/auth-field";
 import { Blob } from "@/components/ui/blob";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { authClient } from "@/lib/auth/client";
 import {
@@ -101,15 +101,15 @@ export default function ResetPasswordScreen() {
             <Text className="font-instrument text-[14.5px] text-ink2 leading-[21.5px]">
               Peça um novo link de recuperação para continuar.
             </Text>
-            <Pressable
-              className="h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button active:opacity-80"
+            <PressableScale
+              className="h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button"
               accessibilityRole="button"
               onPress={() => router.replace("/forgot-password")}
             >
               <Text className="font-instrument-semibold text-[15px] text-white">
                 Pedir novo link
               </Text>
-            </Pressable>
+            </PressableScale>
           </View>
         ) : (
           <>
@@ -148,8 +148,8 @@ export default function ResetPasswordScreen() {
                 returnKeyType="go"
                 onSubmitEditing={submit}
               />
-              <Pressable
-                className="h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button active:opacity-80"
+              <PressableScale
+                className="h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button"
                 accessibilityRole="button"
                 disabled={isSubmitting}
                 onPress={submit}
@@ -161,7 +161,7 @@ export default function ResetPasswordScreen() {
                     Salvar nova senha
                   </Text>
                 )}
-              </Pressable>
+              </PressableScale>
             </View>
           </>
         )}

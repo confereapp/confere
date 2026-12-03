@@ -10,12 +10,24 @@ import {
   TextInput,
   View,
 } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
+import { EASE_OUT } from "@/lib/motion";
 import { trpc } from "@/lib/trpc";
+
+// A extração é uma espera que o usuário pediu: o painel entra e os itens chegam em
+// sequência (35ms, teto em 8), mostrando que a rubrica virou uma lista.
+const PANEL_ENTER = FadeInDown.duration(260).easing(EASE_OUT);
+const ITEM_ENTER = Array.from({ length: 9 }, (_, i) =>
+  FadeInDown.duration(240)
+    .delay(80 + i * 35)
+    .easing(EASE_OUT),
+);
 
 export default function ReviewRequirementsScreen() {
   const router = useRouter();
@@ -260,10 +272,10 @@ export default function ReviewRequirementsScreen() {
                 textAlignVertical="top"
                 className="min-h-[130px] rounded-2xl border border-line-glass bg-card/70 p-3 text-[14px] text-ink leading-[20px] web:outline-none"
               />
-              <Pressable
+              <PressableScale
                 onPress={saveRubric}
                 disabled={updateRubricMutation.isPending}
-                className="h-[44px] items-center justify-center rounded-full bg-brand active:opacity-85"
+                className="h-[44px] items-center justify-center rounded-full bg-brand"
               >
                 {updateRubricMutation.isPending ? (
                   <ActivityIndicator color="#fff" size="small" />
@@ -272,7 +284,7 @@ export default function ReviewRequirementsScreen() {
                     Salvar rubrica
                   </Text>
                 )}
-              </Pressable>
+              </PressableScale>
             </View>
           ) : (
             <>
@@ -280,10 +292,10 @@ export default function ReviewRequirementsScreen() {
                 {project.rawRubric}
               </Text>
 
-              <Pressable
+              <PressableScale
                 onPress={extractRequirements}
                 disabled={isExtracting}
-                className="mt-3.5 h-[42px] flex-row items-center justify-center gap-2 rounded-full bg-brand/10 active:opacity-80"
+                className="mt-3.5 h-[42px] flex-row items-center justify-center gap-2 rounded-full bg-brand/10"
               >
                 {isExtracting ? (
                   <ActivityIndicator color="#2F6BFF" size="small" />
@@ -298,13 +310,16 @@ export default function ReviewRequirementsScreen() {
                 <Text className="font-semibold text-[13.5px] text-brand">
                   Extrair requisitos da rubrica
                 </Text>
-              </Pressable>
+              </PressableScale>
             </>
           )}
         </View>
 
         {proposal && (
-          <View className="gap-3 rounded-3xl border border-line-glass bg-glass p-4 shadow-sm">
+          <Animated.View
+            entering={PANEL_ENTER}
+            className="gap-3 rounded-3xl border border-line-glass bg-glass p-4 shadow-sm"
+          >
             <View className="flex-row items-center justify-between">
               <Text className="font-semibold text-[15px] text-ink">
                 Itens encontrados ({proposal.length})
@@ -321,9 +336,10 @@ export default function ReviewRequirementsScreen() {
             </Text>
 
             {proposal.map((title, idx) => (
-              <View
+              <Animated.View
                 // biome-ignore lint/suspicious/noArrayIndexKey: lista editável sem id estável
                 key={idx}
+                entering={ITEM_ENTER[Math.min(idx, 8)]}
                 className="flex-row items-center gap-2"
               >
                 <TextInput
@@ -353,13 +369,13 @@ export default function ReviewRequirementsScreen() {
                     color="#94A3B8"
                   />
                 </Pressable>
-              </View>
+              </Animated.View>
             ))}
 
-            <Pressable
+            <PressableScale
               onPress={saveProposal}
               disabled={addManyMutation.isPending}
-              className="h-[44px] items-center justify-center rounded-full bg-brand active:opacity-85"
+              className="h-[44px] items-center justify-center rounded-full bg-brand"
             >
               {addManyMutation.isPending ? (
                 <ActivityIndicator color="#fff" size="small" />
@@ -368,8 +384,8 @@ export default function ReviewRequirementsScreen() {
                   Salvar requisitos
                 </Text>
               )}
-            </Pressable>
-          </View>
+            </PressableScale>
+          </Animated.View>
         )}
 
         {isAddingReq && (
@@ -382,10 +398,10 @@ export default function ReviewRequirementsScreen() {
               autoFocus
               className="rounded-2xl border border-line-glass bg-card/70 px-3.5 py-2.5 text-[14px] text-ink web:outline-none"
             />
-            <Pressable
+            <PressableScale
               onPress={addRequirement}
               disabled={addMutation.isPending}
-              className="h-[42px] items-center justify-center rounded-full bg-brand active:opacity-85"
+              className="h-[42px] items-center justify-center rounded-full bg-brand"
             >
               {addMutation.isPending ? (
                 <ActivityIndicator color="#fff" size="small" />
@@ -394,7 +410,7 @@ export default function ReviewRequirementsScreen() {
                   Adicionar requisito
                 </Text>
               )}
-            </Pressable>
+            </PressableScale>
           </View>
         )}
 
@@ -476,12 +492,12 @@ export default function ReviewRequirementsScreen() {
         style={{ paddingBottom: Math.max(insets.bottom, 18) }}
         className="absolute right-0 bottom-0 left-0 px-5"
       >
-        <Pressable
+        <PressableScale
           onPress={() => router.back()}
-          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button active:opacity-85"
+          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button"
         >
           <Text className="font-semibold text-[15px] text-white">Concluir</Text>
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   );

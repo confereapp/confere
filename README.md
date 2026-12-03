@@ -1,213 +1,171 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/native/assets/images/logo/logo_claro.png">
+  <img src="apps/native/assets/images/logo/logo_escuro.png" alt="Logo do Confere" width="120">
+</picture>
+
 # Confere
 
-Sistema mobile para conferencia, validacao e auditoria de projetos e documentos tecnicos contra requisitos normativos e listas de conformidade.
+**Confira seu trabalho contra a rubrica antes de entregar.**
 
-O GPT local está em [ai/README.md](ai/README.md): dados, extração de PDF/DOCX,
-OCR manual, tokenizer BPE e Transformer com treino experimental do zero.
-Ainda não há análise por IA integrada ao aplicativo.
+O Confere lê seu TCC ou relatório, compara com a lista de requisitos e mostra,<br>
+para cada item, o trecho e a página que comprovam que ele foi atendido.
 
----
+![Expo](https://img.shields.io/badge/Expo_58-2F6BFF?style=flat-square&logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-2F6BFF?style=flat-square&logo=react&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun_+_Elysia-141821?style=flat-square&logo=bun&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-141821?style=flat-square&logo=postgresql&logoColor=white)
+![PyTorch](https://img.shields.io/badge/IA_própria-PyTorch-1E9E62?style=flat-square&logo=pytorch&logoColor=white)
 
-## Sobre o Projeto
-
-O Confere foi desenvolvido para digitalizar e agilizar o processo de auditoria de projetos tecnicos. O sistema permite que usuarios cadastrem projetos, enviem documentos para analise e acompanhem o resultado da conferencia de requisitos com status de conformidade em tempo real.
-
-### Escopo e Telas Implementadas
-
-O aplicativo mobile contempla 16 telas organizadas em tres fluxos principais:
-
-1. **Autenticacao e Entrada (`apps/native/app/(auth)`):**
-   - Onboarding e apresentacao da proposta do sistema.
-   - Selecao de perfil e boas-vindas.
-   - Login de usuario.
-   - Cadastro e recuperacao de senha.
-
-2. **Navegacao Principal por Abas (`apps/native/app/(tabs)`):**
-   - **Inicio:** Dashboard com resumo das ultimas atividades e metricas.
-   - **Conferir:** Atalho direto para iniciar uma nova conferencia.
-   - **Historico:** Listagem de todas as conferencias e projetos ja submetidos.
-   - **Perfil:** Dados da conta, preferencias e acesso as configuracoes.
-
-3. **Fluxo de Projetos e Conferencia (`apps/native/app/projects`):**
-   - Criacao e cadastro de novo projeto.
-   - Revisao dos dados preenchidos.
-   - Detalhes e especificacoes do projeto.
-   - Submissao e upload de documentos.
-   - Revisao pre-analise e tela de processamento.
-   - Resultado consolidado da conferencia (aprovado, reprovado ou pendente).
-   - Detalhamento tecnico de cada requisito avaliado.
+</div>
 
 ---
+
+## Como funciona
+
+```
+  1. Crie o projeto        2. Envie a entrega        3. Veja o resultado
+  ─────────────────        ──────────────────        ───────────────────
+  Cole a rubrica.          PDF ou DOCX, com          Cada requisito vem como
+  O app separa os          controle de versão.       ● Atendido, com citação e página
+  requisitos e você                                  ● Revisar, quando falta evidência
+  confirma.
+```
+
+| Status | Significado |
+|---|---|
+| 🟢 **Atendido** | A IA achou um trecho que sustenta o requisito. A citação existe literalmente no arquivo. |
+| 🟠 **Revisar** | Não houve evidência suficiente. Cabe ao estudante conferir. |
+| 🔴 **Faltando** | Só o usuário marca. A IA nunca afirma que algo está ausente. |
+
+O Confere ajuda na conferência, mas não dá nota. A decisão final é sempre do estudante.
+
+## O que tem no app
+
+- **Conta:** cadastro e login por e-mail e senha ou com Google, além de recuperação de senha por e-mail.
+- **Início:** resumo dos projetos, cobertura dos requisitos e última entrega.
+- **Projetos:** cadastro do trabalho e da rubrica, com separação automática dos itens e revisão antes de salvar.
+- **Entregas:** envio de PDF, DOCX, XLSX ou TXT por versão. A análise automática roda para PDF e DOCX.
+- **Resultado:** filtros por status (Todos, Pendentes, Atendidos) e detalhe com a citação e a página de cada requisito.
+- **Perfil:** dados da conta e tema claro ou escuro.
+
+## A IA
+
+A IA é própria: a equipe a treinou do zero, sem usar pesos de terceiros.
+
+| | |
+|---|---|
+| Modelo | Transformer tipo GPT, 60,4 M parâmetros, 10 camadas |
+| Pré-treino | 983 M tokens da Wikipédia em português (8,7 h numa GPU T4) |
+| Tokenizador | BPE próprio, 8.192 tokens |
+| Classificação | BM25 seleciona 8 trechos e o classificador decide se cada um sustenta o requisito |
+| Garantia | Toda citação é validada literalmente contra o arquivo, com hash SHA-256 |
+
+**Teste cego**, com 8 TCCs de 2025 que nunca entraram no treino (128 decisões):
+
+| Métrica | Resultado |
+|---|---|
+| Precisão nas aprovações | **93%** (IC 95%: 82–98%) |
+| Requisitos atendidos que ele aprova | 57% |
+| Citação igual ao trecho anotado | 67% |
+
+A meta definida antes do teste não foi batida em todos os pontos, então o modelo segue **experimental**. Os detalhes estão em [`ai/README.md`](ai/README.md).
 
 ## Arquitetura
 
-O projeto utiliza a arquitetura de **monorepo** com Turborepo e Bun, garantindo compartilhamento de tipos de ponta a ponta (*end-to-end type safety*):
-
 ```
-                        App Mobile (React Native / Expo)
-                                      │
-                         tRPC (HTTP / Typesafe RPC)
-                                      │
-                        Backend (ElysiaJS / Bun Server)
-                                      │
-                   ┌──────────────────┴──────────────────┐
-                   ▼                                     ▼
-        PostgreSQL 18 (Drizzle ORM)             Armazenamento S3 (AWS SDK)
+          App mobile · React Native + Expo Router
+                         │  tRPC (tipado de ponta a ponta)
+                         ▼
+               Servidor · Bun + ElysiaJS
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+     PostgreSQL     Cloudflare R2     IA (Python)
+    (Drizzle ORM)   (URLs assinadas)  worker de análise
 ```
 
-### Tecnologias
-
-- **Frontend Mobile (`apps/native`):**
-  - React Native (0.86) e Expo SDK (57).
-  - Expo Router para navegacao baseada em pastas (`(auth)`, `(tabs)`, `projects`).
-  - Tailwind CSS / NativeWind com componentes HeroUI Native.
-  - Tipografia padronizada com a fonte **Inter** (`@expo-google-fonts/inter`).
-  - Iconografia nativa via `expo-symbols`.
-  - Comunicacao via tRPC Client com cache gerenciado por TanStack React Query.
-  - Sessao e autenticacao persistidas no Expo SecureStore.
-
-- **Backend (`apps/server` + `apps/api` + `packages/*`):**
-  - Runtime Bun com servidor HTTP ElysiaJS (`apps/server`).
-  - Procedimentos e rotas tRPC validadas com schemas Zod (`apps/api`).
-  - Persistencia relacional com PostgreSQL e Drizzle ORM (`packages/db`).
-  - Autenticacao com Better Auth (`packages/auth`).
-  - Variaveis de ambiente tipadas (`packages/env`).
-  - Gerenciamento de arquivos e presigned URLs via AWS S3 SDK (`packages/storage`).
-
-- **Infraestrutura e Padronizacao:**
-  - Docker Compose orquestrando banco de dados e servidor.
-  - Biome para linting e formatacao de codigo.
-  - TypeScript em modo estrito.
-
----
-
-## Estrutura de Diretorios
-
-```text
-confere/
-├── apps/
-│   ├── native/                  # Aplicativo mobile (React Native / Expo)
-│   │   ├── app/                 # Rotas do Expo Router ((auth), (tabs), projects)
-│   │   ├── components/          # Componentes visuais e icones
-│   │   └── utils/               # Conexao tRPC e clientes de servico
-│   │
-│   ├── api/                     # Procedures e routers tRPC
-│   └── server/                  # Servidor ElysiaJS (ponto de entrada e Dockerfile)
-│
-├── packages/
-│   ├── auth/                    # Configuracao do Better Auth
-│   ├── config/                  # Configuracoes compartilhadas de TypeScript
-│   ├── db/                      # Conexao e schemas Drizzle (PostgreSQL)
-│   ├── env/                     # Validacao de variaveis de ambiente (server/native)
-│   └── storage/                 # Adaptador para S3 (AWS, R2, MinIO, Backblaze)
-│
-├── docker-compose.yml           # Orquestracao do PostgreSQL e Backend
-├── turbo.json                   # Pipeline de tarefas do Turborepo
-├── biome.json                   # Regras de formatacao e linter
-└── package.json                 # Scripts do monorepo e dependencias raiz
-```
-
----
-
-## Como Rodar o Projeto
-
-### Pre-requisitos
-
-- [Bun](https://bun.sh/) (v1.2+)
-- [Docker](https://www.docker.com/) e Docker Compose
-- Dispositivo com o aplicativo **Expo Go** instalado ou emulador Android/iOS
-
----
-
-### Opcao 1: Rodando com Docker (Recomendado)
-
-O Docker Compose do projeto sobe tanto o banco PostgreSQL quanto o servidor backend.
-
-1. **Instale as dependencias na raiz:**
-   ```bash
-   bun install
-   ```
-
-2. **Suba os containers (PostgreSQL e Servidor):**
-   ```bash
-   bun run docker:up
-   ```
-   *O PostgreSQL subira na porta `5432` e o servidor na porta `3000`.*
-
-3. **Sincronize o schema com o banco:**
-   ```bash
-   bun run db:push
-   ```
-
-4. **Inicie o aplicativo mobile:**
-   ```bash
-   bun run dev:native
-   ```
-   *Pressione `a` para abrir no Android, `i` para iOS, ou escaneie o QR Code no terminal com o app Expo Go no celular.*
-
-Para acompanhar os logs ou encerrar os containers:
-```bash
-bun run docker:logs   # Ver logs do backend e banco
-bun run docker:down   # Parar os containers
-```
-
----
-
-### Opcao 2: Desenvolvimento Local (Apenas Banco no Docker)
-
-Se desejar rodar o backend localmente com hot-reload ativo durante o desenvolvimento:
-
-1. **Inicie apenas o PostgreSQL via Docker:**
-   ```bash
-   bun run db:start
-   ```
-
-2. **Sincronize o schema com o banco:**
-   ```bash
-   bun run db:push
-   ```
-
-3. **Inicie o backend:**
-   ```bash
-   bun run dev:server
-   ```
-
-4. **Em outro terminal, inicie o app mobile:**
-   ```bash
-   bun run dev:native
-   ```
-
----
-
-### Login com Google (opcional)
-
-O botao "Continuar com Google" so aparece no app quando o servidor tem `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` configurados. Sem essas variaveis o login por e-mail e senha continua funcionando normalmente.
-
-1. No [Google Cloud Console](https://console.cloud.google.com/), crie (ou selecione) um projeto.
-2. Em **APIs e servicos > Tela de permissao OAuth**, configure o app (tipo **Externo**) e adicione seu e-mail como usuario de teste enquanto o app estiver em modo de teste.
-3. Em **APIs e servicos > Credenciais > Criar credenciais > ID do cliente OAuth**, escolha o tipo **Aplicativo da Web**.
-4. Em **URIs de redirecionamento autorizados**, cadastre `<BETTER_AUTH_URL>/api/auth/callback/google` para cada ambiente, por exemplo:
-   - `http://localhost:3000/api/auth/callback/google` (desenvolvimento)
-   - `https://api.seudominio.com/api/auth/callback/google` (producao)
-5. Copie o ID e a chave secreta do cliente para `apps/server/.env`:
-   ```bash
-   GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=xxxxxxxx
-   ```
-6. Reinicie o servidor.
-
-O app abre o navegador para o login e volta pelo deep link `confere://` (no Expo Go, `exp://`). O Google nao aceita IP privado como redirect URI: para testar no celular, use um `BETTER_AUTH_URL` publico (ex.: tunel HTTPS) e cadastre o callback desse endereco.
-
----
-
-## Comandos Uteis
-
-| Comando | Descricao |
+| Pasta | O que é |
 |---|---|
-| `bun run check-types` | Checagem de tipos estrita do TypeScript em todo o monorepo |
-| `bun run check` | Analise estatica e formatacao automatica com o Biome |
-| `bun run db:push` | Sincroniza alteracoes do schema Drizzle com o PostgreSQL |
-| `bun run db:studio` | Interface visual no navegador para inspecionar tabelas do banco |
-| `bun run db:start` / `db:stop` | Sobe / para apenas o PostgreSQL via Docker |
-| `bun run docker:up` | Constroi e inicia os containers Docker em segundo plano |
-| `bun run docker:down` | Encerra os containers Docker |
+| `apps/native` | App mobile (Expo 58, React Native, HeroUI Native, Uniwind) |
+| `apps/server` | Servidor HTTP em ElysiaJS |
+| `apps/api` | Rotas tRPC, validação Zod e worker que chama a IA |
+| `packages/db` | Esquema e migrações (Drizzle + PostgreSQL) |
+| `packages/auth` | Better Auth (e-mail/senha e Google) |
+| `packages/storage` | Upload para S3/R2 por URL pré-assinada |
+| `packages/env` | Variáveis de ambiente tipadas |
+| `ai/` | Extração de PDF/DOCX, tokenizer, modelo e classificador |
+
+## Rodando localmente
+
+**Requisitos:** [Bun](https://bun.sh) 1.3+, Docker e, para a análise por IA, Python 3.9+.
+
+```sh
+bun install
+bun run db:start      # sobe o PostgreSQL no Docker
+bun run db:push       # cria as tabelas
+bun run dev:server    # API em http://localhost:3000
+bun run dev:native    # abre o Expo
+```
+
+Crie `apps/server/.env`:
+
+```sh
+DATABASE_URL=postgresql://postgres:password@localhost:5432/confere
+BETTER_AUTH_SECRET=            # 32+ caracteres aleatórios
+BETTER_AUTH_URL=http://localhost:3000
+CORS_ORIGIN=http://localhost:3001
+
+# Armazenamento (Cloudflare R2 ou outro compatível com S3)
+S3_BUCKET=
+S3_REGION=auto
+S3_ENDPOINT=
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+
+# Opcionais
+AI_CHECKPOINT=                 # checkpoint do classificador. Sem ele, a análise fica desligada
+GOOGLE_CLIENT_ID=              # login com Google
+GOOGLE_CLIENT_SECRET=
+GMAIL_USER=                    # e-mail de recuperação de senha
+GMAIL_APP_PASSWORD=
+```
+
+E `apps/native/.env`:
+
+```sh
+EXPO_PUBLIC_SERVER_URL=http://localhost:3000
+```
+
+Para a IA, siga a seção *Executar* do [`ai/README.md`](ai/README.md). O servidor usa `ai/.venv/bin/python` por padrão, e `AI_PYTHON` troca esse caminho.
+
+### Comandos úteis
+
+| Comando | Faz |
+|---|---|
+| `bun run check-types` | Checa os tipos de todos os pacotes (roda também no CI) |
+| `bun run test` | Testes (Vitest) |
+| `bun run check` | Lint e formatação (Biome) |
+| `bun run db:studio` | Abre o Drizzle Studio |
+| `bun run docker:up` | Sobe servidor e banco no Docker |
+
+### Teste ponta a ponta (Maestro)
+
+[`.maestro/fluxo-completo.yaml`](.maestro/fluxo-completo.yaml) usa o app como um usuário faria: cadastro, criação de projeto, extração dos requisitos, envio de um DOCX e espera pelo resultado da IA.
+
+```sh
+brew install mobile-dev-inc/tap/maestro
+# com banco, servidor (com AI_CHECKPOINT) e Expo rodando no simulador iOS:
+.maestro/preparar.sh                  # coloca o DOCX de exemplo no app Arquivos do simulador
+maestro test .maestro/fluxo-completo.yaml
+```
+
+O fluxo foi calibrado no iPhone 17e. O login com Google precisa ser testado manualmente.
+
+## Equipe
+
+Projeto Integrador 2026 do Instituto Mauá de Tecnologia (IMT).
+
+<div align="center">
+<sub>Feito com ☕ e muito PDF.</sub>
+</div>

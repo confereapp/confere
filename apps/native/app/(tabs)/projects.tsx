@@ -14,6 +14,7 @@ import { useCSSVariable } from "uniwind";
 import { ProjectRow } from "@/components/projects/project-row";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { trpc } from "@/lib/trpc";
 
 export default function AllProjectsTabScreen() {
@@ -70,12 +71,12 @@ export default function AllProjectsTabScreen() {
             </Text>
           </View>
 
-          <Pressable
+          <PressableScale
             onPress={() => router.navigate("/check")}
-            className="size-10 items-center justify-center rounded-full bg-brand active:opacity-85"
+            className="size-10 items-center justify-center rounded-full bg-brand"
           >
             <Icon name="plus" fallback="add" size={20} color="#FFFFFF" />
-          </Pressable>
+          </PressableScale>
         </View>
 
         <View className="h-[44px] flex-row items-center gap-2.5 rounded-full border border-line-glass bg-glass px-4 shadow-sm">
@@ -111,7 +112,7 @@ export default function AllProjectsTabScreen() {
             <Text className="font-semibold text-[15px] text-ink">
               Não foi possível carregar os projetos
             </Text>
-            <Pressable
+            <PressableScale
               onPress={() => {
                 void refetch();
               }}
@@ -120,7 +121,7 @@ export default function AllProjectsTabScreen() {
               <Text className="font-semibold text-[13px] text-white">
                 Tentar novamente
               </Text>
-            </Pressable>
+            </PressableScale>
           </View>
         ) : filtered.length === 0 ? (
           <View className="items-center rounded-3xl border border-line-glass bg-glass px-6 py-9 shadow-sm">
@@ -143,14 +144,14 @@ export default function AllProjectsTabScreen() {
                 : "Crie seu primeiro projeto na aba Novo projeto."}
             </Text>
             {!search.trim() && (
-              <Pressable
+              <PressableScale
                 onPress={() => router.navigate("/check")}
                 className="mt-4 rounded-full bg-brand px-5 py-2.5"
               >
                 <Text className="font-semibold text-[13.5px] text-white">
                   Criar projeto
                 </Text>
-              </Pressable>
+              </PressableScale>
             )}
           </View>
         ) : (

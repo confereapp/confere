@@ -1,5 +1,6 @@
 import { Stack, useRouter } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressableScale } from "@/components/ui/pressable-scale";
 
 export default function NotFoundScreen() {
   const router = useRouter();
@@ -15,14 +16,14 @@ export default function NotFoundScreen() {
           <Text className="mt-1.5 text-center text-[13.5px] text-ink3">
             A tela que você tentou acessar não existe.
           </Text>
-          <Pressable
+          <PressableScale
             onPress={() => router.replace("/(tabs)")}
-            className="mt-5 h-[44px] items-center justify-center rounded-full bg-brand px-6 active:opacity-85"
+            className="mt-5 h-[44px] items-center justify-center rounded-full bg-brand px-6"
           >
             <Text className="font-semibold text-[14px] text-white">
               Voltar ao início
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
       </View>
     </>

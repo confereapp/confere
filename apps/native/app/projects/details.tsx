@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import {
   ANALYSIS_POLL_INTERVAL,
@@ -112,14 +113,14 @@ export default function ProjectDetailsScreen() {
         </View>
 
         <View className="flex-row gap-3">
-          <Pressable
+          <PressableScale
             onPress={() =>
               router.push({
                 pathname: "/projects/review",
                 params: { projectId: project.id },
               })
             }
-            className="flex-1 items-center rounded-2xl border border-line-glass bg-glass p-3.5 shadow-sm active:opacity-80"
+            className="flex-1 items-center rounded-2xl border border-line-glass bg-glass p-3.5 shadow-sm"
           >
             <Text className="font-bold text-[20px] text-ink">
               {requirements.length}
@@ -127,7 +128,7 @@ export default function ProjectDetailsScreen() {
             <Text className="text-[12px] text-ink3">
               {requirements.length === 1 ? "requisito" : "requisitos"}
             </Text>
-          </Pressable>
+          </PressableScale>
 
           <View className="flex-1 items-center rounded-2xl border border-line-glass bg-glass p-3.5 shadow-sm">
             <Text className="font-bold text-[20px] text-ink">
@@ -148,14 +149,14 @@ export default function ProjectDetailsScreen() {
           </View>
         </View>
 
-        <Pressable
+        <PressableScale
           onPress={() =>
             router.push({
               pathname: "/projects/review",
               params: { projectId: project.id },
             })
           }
-          className="flex-row items-center justify-between gap-3 rounded-3xl border border-line-glass bg-glass p-4 shadow-sm active:opacity-80"
+          className="flex-row items-center justify-between gap-3 rounded-3xl border border-line-glass bg-glass p-4 shadow-sm"
         >
           <View className="size-10 items-center justify-center rounded-xl bg-brand/10">
             <Icon
@@ -187,7 +188,7 @@ export default function ProjectDetailsScreen() {
             size={16}
             color="#94A3B8"
           />
-        </Pressable>
+        </PressableScale>
 
         <View className="gap-2.5">
           <Text className="px-1 font-bold text-[12px] text-ink3 uppercase tracking-wider">
@@ -293,19 +294,19 @@ export default function ProjectDetailsScreen() {
         style={{ paddingBottom: Math.max(insets.bottom, 18) }}
         className="absolute right-0 bottom-0 left-0 px-5"
       >
-        <Pressable
+        <PressableScale
           onPress={() =>
             router.push({
               pathname: "/projects/submission",
               params: { projectId: project.id },
             })
           }
-          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button active:opacity-85"
+          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button"
         >
           <Text className="font-semibold text-[15px] text-white">
             Nova entrega
           </Text>
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   );

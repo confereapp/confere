@@ -1,0 +1,46 @@
+# Fluxo ponta a ponta: cadastro, projeto, requisitos, envio de DOCX e resultado da IA.
+# Pré-requisitos: banco, servidor (com AI_CHECKPOINT) e Expo rodando, e o DOCX no
+# simulador (.maestro/preparar.sh). Coordenadas calibradas no iPhone 17e.
+appId: host.exp.Exponent
+---
+- runFlow: cadastro.yaml
+
+# Projeto
+- tapOn: "+ Novo projeto"
+- tapOn: "Ex: Artigo PIBIC 2026"
+- inputText: "Sistema da biblioteca"
+- tapOn: "Cole aqui o edital.*"
+- inputText: "B1 - O sistema deve permitir empréstimos somente a usuários autenticados.\nB2 - O projeto deve justificar a escolha do banco de dados.\nB3 - O cronograma deve incluir uma etapa de testes com duração de duas semanas."
+- tapOn: "Rubrica \\*"                  # fecha o teclado
+- tapOn: "Criar projeto"
+- extendedWaitUntil:
+    visible: "Nova entrega"
+    timeout: 15000
+
+# Requisitos extraídos da rubrica
+- tapOn: "checklist, Rubrica e requisitos.*"
+- tapOn: ".*Extrair requisitos da rubrica"
+- assertVisible: "Itens encontrados \\(3\\)"
+- scroll
+- tapOn: "Salvar requisitos"
+- assertVisible: "REQUISITOS \\(3\\)"
+- tapOn: "Concluir"
+- assertVisible: "3, requisitos"
+
+# Entrega
+- tapOn: "Nova entrega"
+- tapOn: ".*Selecionar arquivo da entrega.*"
+- runFlow:
+    file: escolher-arquivo.yaml
+    env:
+      ARQUIVO: biblioteca
+- assertVisible: ".*biblioteca-completo.docx.*pronto para conferência.*"
+- tapOn: "Continuar"
+
+# Resultado da IA
+- extendedWaitUntil:
+    visible: "Todos 3"
+    timeout: 180000
+- assertVisible: "cobertura"
+- assertVisible: ".*B1 - O sistema deve permitir.*"
+- takeScreenshot: resultado

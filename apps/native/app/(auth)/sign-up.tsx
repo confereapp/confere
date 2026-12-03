@@ -14,6 +14,7 @@ import { AuthField } from "@/components/auth/auth-field";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { Blob } from "@/components/ui/blob";
 import { CheckMark } from "@/components/ui/check-mark";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { authClient } from "@/lib/auth/client";
 import {
@@ -238,8 +239,8 @@ export default function SignUpScreen() {
             </Text>
           </Pressable>
 
-          <Pressable
-            className="mt-2 h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button active:opacity-80"
+          <PressableScale
+            className="mt-2 h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button"
             accessibilityRole="button"
             disabled={isSubmitting}
             onPress={submit}
@@ -251,7 +252,7 @@ export default function SignUpScreen() {
                 Criar conta
               </Text>
             )}
-          </Pressable>
+          </PressableScale>
         </View>
 
         <SocialButtons />

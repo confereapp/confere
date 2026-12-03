@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Icon } from "@/components/ui/icon";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { trpc } from "@/lib/trpc";
 
 export function ProjectForm() {
@@ -223,10 +224,10 @@ export function ProjectForm() {
         />
       </View>
 
-      <Pressable
+      <PressableScale
         onPress={handleSave}
         disabled={createMutation.isPending}
-        className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button active:opacity-85 disabled:opacity-60"
+        className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button disabled:opacity-60"
       >
         {createMutation.isPending ? (
           <ActivityIndicator color="#fff" />
@@ -235,7 +236,7 @@ export function ProjectForm() {
             Criar projeto
           </Text>
         )}
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

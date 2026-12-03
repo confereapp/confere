@@ -13,6 +13,7 @@ import { AuthField } from "@/components/auth/auth-field";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { Blob } from "@/components/ui/blob";
 import { Logo } from "@/components/ui/logo";
+import { PressableScale } from "@/components/ui/pressable-scale";
 import { authClient } from "@/lib/auth/client";
 import {
   authErrorMessage,
@@ -136,8 +137,8 @@ export default function Login() {
               Esqueci minha senha
             </Text>
           </View>
-          <Pressable
-            className="mt-1.5 h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button active:opacity-80"
+          <PressableScale
+            className="mt-1.5 h-[54px] items-center justify-center rounded-[27px] bg-brand shadow-brand-button"
             accessibilityRole="button"
             disabled={isSubmitting}
             onPress={submit}
@@ -149,7 +150,7 @@ export default function Login() {
                 Entrar
               </Text>
             )}
-          </Pressable>
+          </PressableScale>
         </View>
 
         <SocialButtons />
