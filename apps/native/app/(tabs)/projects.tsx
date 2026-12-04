@@ -55,12 +55,12 @@ export default function AllProjectsTabScreen() {
           paddingBottom: insets.bottom + 110,
         }}
       >
-        <View className="flex-row items-center justify-between rounded-3xl border border-line-glass bg-glass p-5 shadow-sm">
+        <View className="flex-row items-center justify-between px-1 pb-1">
           <View className="flex-1 pr-3">
-            <Text className="font-bold text-[22px] text-ink">
+            <Text className="font-bold text-[28px] text-ink tracking-[-0.6px]">
               Meus projetos
             </Text>
-            <Text className="mt-0.5 text-[13px] text-ink2">
+            <Text className="mt-1 text-[14px] text-ink2">
               {projects.length === 0
                 ? "Nenhum projeto cadastrado"
                 : `${projects.length} ${
@@ -73,7 +73,7 @@ export default function AllProjectsTabScreen() {
 
           <PressableScale
             onPress={() => router.navigate("/check")}
-            className="size-10 items-center justify-center rounded-full bg-brand"
+            className="size-11 items-center justify-center rounded-full bg-brand"
           >
             <Icon name="plus" fallback="add" size={20} color="#FFFFFF" />
           </PressableScale>

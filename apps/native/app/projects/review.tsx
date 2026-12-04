@@ -16,6 +16,7 @@ import { useCSSVariable } from "uniwind";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { EASE_OUT } from "@/lib/motion";
 import { trpc } from "@/lib/trpc";
@@ -494,9 +495,17 @@ export default function ReviewRequirementsScreen() {
       >
         <PressableScale
           onPress={() => router.back()}
-          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button"
+          className="rounded-full shadow-brand-button"
         >
-          <Text className="font-semibold text-[15px] text-white">Concluir</Text>
+          <GlassSurface
+            tintColor="#2F6BFF"
+            className="h-[52px] items-center justify-center rounded-full"
+            fallbackClassName="bg-brand"
+          >
+            <Text className="font-semibold text-[15px] text-white">
+              Concluir
+            </Text>
+          </GlassSurface>
         </PressableScale>
       </View>
     </View>

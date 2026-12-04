@@ -10,6 +10,7 @@ import { useCSSVariable } from "uniwind";
 import { Blob } from "@/components/ui/blob";
 import { Icon } from "@/components/ui/icon";
 import { PressableScale } from "@/components/ui/pressable-scale";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { trpc } from "@/lib/trpc";
 
@@ -279,15 +280,21 @@ export default function NewSubmissionScreen() {
         <PressableScale
           onPress={handleSubmit}
           disabled={isBusy || !document}
-          className="h-[52px] items-center justify-center rounded-full bg-brand shadow-brand-button disabled:opacity-50"
+          className="rounded-full shadow-brand-button disabled:opacity-50"
         >
-          {isBusy ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text className="font-semibold text-[15px] text-white">
-              Continuar
-            </Text>
-          )}
+          <GlassSurface
+            tintColor="#2F6BFF"
+            className="h-[52px] items-center justify-center rounded-full"
+            fallbackClassName="bg-brand"
+          >
+            {isBusy ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text className="font-semibold text-[15px] text-white">
+                Continuar
+              </Text>
+            )}
+          </GlassSurface>
         </PressableScale>
       </View>
     </View>

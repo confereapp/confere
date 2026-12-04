@@ -1,10 +1,12 @@
 import type { Ionicons } from "@expo/vector-icons";
 import { Tabs, useRouter } from "expo-router";
+import { NativeTabs } from "expo-router/native-tabs";
 import type { SFSymbol } from "expo-symbols";
 import type React from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
+import { GlassSurface, HAS_LIQUID_GLASS } from "@/components/ui/glass-surface";
 import { Icon } from "@/components/ui/icon";
 
 type BottomTabBarProps = Parameters<
@@ -65,7 +67,10 @@ function BottomPillTabBar({ state, descriptors }: BottomTabBarProps) {
       style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       className="absolute right-0 bottom-0 left-0 px-5"
     >
-      <View className="h-[62px] flex-row items-center justify-around rounded-full border border-line-glass bg-card px-2 shadow-black/10 shadow-md">
+      <GlassSurface
+        className="h-[62px] flex-row items-center justify-around rounded-full px-2"
+        fallbackClassName="border border-line-glass bg-card shadow-black/10 shadow-md"
+      >
         {TAB_ITEMS.map((item) => {
           const routeIndex = state.routes.findIndex(
             (r) => r.name === item.name,
@@ -113,12 +118,52 @@ function BottomPillTabBar({ state, descriptors }: BottomTabBarProps) {
             </Pressable>
           );
         })}
-      </View>
+      </GlassSurface>
     </View>
   );
 }
 
+// SF Symbols na tab bar nativa ficam grandes e não aceitam tamanho; PNGs de 22pt dos
+// mesmos Ionicons do fallback (assets/tabs, gerados da fonte) ficam na proporção certa.
+const NATIVE_TAB_ICONS: Record<string, { default: number; selected: number }> = {
+  index: {
+    default: require("@/assets/tabs/home-outline.png"),
+    selected: require("@/assets/tabs/home.png"),
+  },
+  projects: {
+    default: require("@/assets/tabs/folder-outline.png"),
+    selected: require("@/assets/tabs/folder.png"),
+  },
+  check: {
+    default: require("@/assets/tabs/add-circle-outline.png"),
+    selected: require("@/assets/tabs/add-circle.png"),
+  },
+  profile: {
+    default: require("@/assets/tabs/person-outline.png"),
+    selected: require("@/assets/tabs/person.png"),
+  },
+};
+
+// iOS 26: a tab bar nativa do sistema, com o liquid glass e a lente de seleção de verdade.
+function NativeGlassTabs() {
+  const brandColor = (useCSSVariable("--color-brand") as string) || "#2F6BFF";
+  return (
+    <NativeTabs tintColor={brandColor}>
+      {TAB_ITEMS.map((item) => (
+        <NativeTabs.Trigger key={item.name} name={item.name}>
+          <NativeTabs.Trigger.Icon
+            src={NATIVE_TAB_ICONS[item.name]}
+            renderingMode="template"
+          />
+          <NativeTabs.Trigger.Label>{item.label}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+      ))}
+    </NativeTabs>
+  );
+}
+
 export default function TabsLayout() {
+  if (HAS_LIQUID_GLASS) return <NativeGlassTabs />;
   return (
     <Tabs
       tabBar={(props) => <BottomPillTabBar {...props} />}

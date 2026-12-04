@@ -79,19 +79,22 @@ export default function HomeProjectsScreen() {
           paddingBottom: insets.bottom + 110,
         }}
       >
-        <View className="flex-row items-center justify-between rounded-3xl border border-line-glass bg-glass p-5 shadow-sm">
+        <View className="flex-row items-center justify-between px-1 pb-1">
           <View className="flex-1 pr-3">
-            <Text numberOfLines={1} className="font-bold text-[22px] text-ink">
+            <Text
+              numberOfLines={1}
+              className="font-bold text-[28px] text-ink tracking-[-0.6px]"
+            >
               Olá, {firstName}
             </Text>
-            <Text className="mt-1 text-[13px] text-ink2 leading-[18px]">
+            <Text className="mt-1 text-[14px] text-ink2 leading-[19px]">
               Confira seus trabalhos com a rubrica antes de enviar
             </Text>
           </View>
 
           <Pressable
             onPress={() => router.navigate("/profile")}
-            className="size-11 items-center justify-center rounded-full bg-brand shadow-brand/30 shadow-md active:opacity-80"
+            className="size-11 items-center justify-center rounded-full bg-brand active:opacity-80"
           >
             <Text className="font-bold text-[14px] text-white">{initials}</Text>
           </Pressable>
@@ -135,14 +138,16 @@ export default function HomeProjectsScreen() {
           >
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-1">
-                <Text className="font-bold text-[11px] text-brand uppercase tracking-wider">
-                  {featuredWithSub.latestSubmission.coverage !== null
-                    ? "Conferido"
-                    : "Pendente"}
-                </Text>
+                <View className="self-start rounded-full bg-brand/10 px-2.5 py-0.5">
+                  <Text className="font-semibold text-[11.5px] text-brand">
+                    {featuredWithSub.latestSubmission.coverage !== null
+                      ? "Conferido"
+                      : "Pendente"}
+                  </Text>
+                </View>
                 <Text
                   numberOfLines={1}
-                  className="mt-1 font-bold text-[17px] text-ink"
+                  className="mt-2 font-bold text-[17px] text-ink"
                 >
                   {featuredWithSub.name}
                 </Text>

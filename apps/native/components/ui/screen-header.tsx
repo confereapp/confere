@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { Icon } from "@/components/ui/icon";
 
 type ScreenHeaderProps = {
@@ -46,17 +47,25 @@ export function ScreenHeader({
         accessibilityLabel="Voltar"
         onPress={handleBack}
         hitSlop={8}
-        className="size-10 items-center justify-center rounded-full border border-line-glass bg-glass shadow-sm active:opacity-75"
+        className="rounded-full active:opacity-75"
       >
-        <Icon
-          name="chevron.backward"
-          fallback="chevron-back"
-          size={18}
-          color={inkColor}
-        />
+        <GlassSurface
+          className="size-10 items-center justify-center rounded-full"
+          fallbackClassName="border border-line-glass bg-glass shadow-sm"
+        >
+          <Icon
+            name="chevron.backward"
+            fallback="chevron-back"
+            size={18}
+            color={inkColor}
+          />
+        </GlassSurface>
       </Pressable>
 
-      <View className="min-w-[160px] max-w-[240px] items-center justify-center rounded-full border border-line-glass bg-glass px-5 py-2 shadow-sm">
+      <GlassSurface
+        className="min-w-[160px] max-w-[240px] items-center justify-center rounded-full px-5 py-2"
+        fallbackClassName="border border-line-glass bg-glass shadow-sm"
+      >
         <Text numberOfLines={1} className="font-semibold text-[14px] text-ink">
           {title}
         </Text>
@@ -65,7 +74,7 @@ export function ScreenHeader({
             {subtitle}
           </Text>
         ) : null}
-      </View>
+      </GlassSurface>
 
       {rightSlot ?? <View className="size-10" />}
     </View>

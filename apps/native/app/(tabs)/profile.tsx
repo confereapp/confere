@@ -59,38 +59,40 @@ export default function PerfilTabScreen() {
         }}
       >
         <View className="mb-6 items-center">
-          <View className="mb-3 size-20 items-center justify-center rounded-full bg-brand shadow-brand/30 shadow-lg">
-            <Text className="font-bold text-[24px] text-white tracking-wide">
+          <View className="mb-3 size-20 items-center justify-center rounded-full bg-brand">
+            <Text className="font-bold text-[26px] text-white">
               {initials}
             </Text>
           </View>
 
-          <Text className="font-bold text-[20px] text-ink">{displayName}</Text>
+          <Text className="font-bold text-[22px] text-ink tracking-[-0.4px]">
+            {displayName}
+          </Text>
           {displayEmail ? (
-            <Text className="mt-0.5 text-[13px] text-ink2">{displayEmail}</Text>
+            <Text className="mt-0.5 text-[14px] text-ink2">{displayEmail}</Text>
           ) : null}
         </View>
 
-        <View className="mb-6 flex-row gap-3">
-          <View className="flex-1 items-center rounded-2xl border border-line-glass bg-glass p-3.5 shadow-sm">
+        <View className="mb-6 flex-row rounded-3xl border border-line-glass bg-glass py-3.5 shadow-sm">
+          <View className="flex-1 items-center">
             <Text className="font-bold text-[20px] text-ink">
               {totalProjects}
             </Text>
             <Text className="text-[12px] text-ink3">projetos</Text>
           </View>
-          <View className="flex-1 items-center rounded-2xl border border-line-glass bg-glass p-3.5 shadow-sm">
+          <View className="w-px bg-line-glass" />
+          <View className="flex-1 items-center">
             <Text className="font-bold text-[20px] text-ink">
               {totalConferences}
             </Text>
             <Text className="text-[12px] text-ink3">conferidos</Text>
           </View>
-          <View className="flex-1 items-center rounded-2xl border border-line-glass bg-glass p-3.5 shadow-sm">
+          <View className="w-px bg-line-glass" />
+          <View className="flex-1 items-center">
             <Text className="font-bold text-[20px] text-ink">
               {totalRequirements}
             </Text>
-            <Text className="text-center text-[11px] text-ink3">
-              requisitos
-            </Text>
+            <Text className="text-[12px] text-ink3">requisitos</Text>
           </View>
         </View>
 
@@ -132,7 +134,7 @@ export default function PerfilTabScreen() {
                   name="folder"
                   fallback="folder-outline"
                   size={18}
-                  color="#10B981"
+                  color="#1E9E62"
                 />
               </View>
               <Text className="font-medium text-[15px] text-ink">

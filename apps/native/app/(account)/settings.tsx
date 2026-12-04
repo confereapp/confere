@@ -41,7 +41,7 @@ export default function SettingsScreen() {
         }}
       >
         <View className="mb-6">
-          <Text className="mb-2 font-bold font-mono text-[12px] text-ink3 uppercase tracking-wider">
+          <Text className="mb-2 px-1 font-bold text-[12px] text-ink3 uppercase tracking-wider">
             Aparência
           </Text>
 
@@ -75,7 +75,7 @@ export default function SettingsScreen() {
         </View>
 
         <View className="mb-6">
-          <Text className="mb-2 font-bold font-mono text-[12px] text-ink3 uppercase tracking-wider">
+          <Text className="mb-2 px-1 font-bold text-[12px] text-ink3 uppercase tracking-wider">
             Conta
           </Text>
 
@@ -103,7 +103,7 @@ export default function SettingsScreen() {
         </View>
 
         <View className="mb-8">
-          <Text className="mb-2 font-bold font-mono text-[12px] text-ink3 uppercase tracking-wider">
+          <Text className="mb-2 px-1 font-bold text-[12px] text-ink3 uppercase tracking-wider">
             Sobre o App
           </Text>
 
